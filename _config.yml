@@ -1,0 +1,43 @@
+title: Sindhu Kurnia
+email: hello@sind.hu
+description: Notes, projects, and photos
+theme: nextkyll
+url: "https://sind.hu"
+baseurl: ""
+timezone: Asia/Jakarta
+markdown: kramdown
+kramdown:
+  syntax_highlighter: rouge
+hero_title: Practical systems, built and running.
+profile_image: /assets/images/profile.png
+logo: /assets/images/profile.png
+twitter:
+  username: yd0abc
+  card: summary
+footer_social:
+  - name: github
+    url: https://github.com/yd0abc
+    label: GitHub
+  - name: instagram
+    url: https://instagram.com/yd0abc
+    label: Instagram
+  - name: x
+    url: https://x.com/yd0abc
+    label: X
+collections:
+  projects:
+    output: true
+defaults:
+  - scope:
+      path: ""
+      type: "projects"
+    values:
+      layout: project
+plugins:
+  - jekyll-feed
+  - jekyll-seo-tag
+  - jekyll-sitemap
+future: true
+
+exclude:
+  - deploy.sh
