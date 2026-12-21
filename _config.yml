@@ -24,6 +24,9 @@ footer_social:
   - name: x
     url: https://x.com/yd0abc
     label: X
+  - name: bluesky
+    url: https://bsky.app/profile/sind.hu
+    label: Bluesky
 collections:
   projects:
     output: true
