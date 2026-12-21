@@ -1,0 +1,62 @@
+# Build sind.hu with Jekyll 4 + the nextkyll theme and publish to GitHub Pages.
+# Repo settings: Pages > Source = "GitHub Actions"; custom domain is set there
+# (a CNAME file is ignored for Actions deployments).
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  # Theme is resolved from ../nextkyll (Gemfile `path:`), exactly as in local dev.
+  # Pin the commit that was verified to reproduce the live site.
+  NEXTKYLL_REPO: https://github.com/kurnias/nextkyll.git
+  NEXTKYLL_REF: cfdee7f
+  JEKYLL_ENV: production
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch nextkyll theme
+        run: |
+          git clone --quiet "$NEXTKYLL_REPO" ../nextkyll
+          git -C ../nextkyll checkout --quiet "$NEXTKYLL_REF"
+          git -C ../nextkyll log -1 --format='nextkyll %h %s'
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.2"
+          bundler-cache: true
+
+      - id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Build
+        run: bundle exec jekyll build
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
