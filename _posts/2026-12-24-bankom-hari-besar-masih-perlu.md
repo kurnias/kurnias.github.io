@@ -96,6 +96,4 @@ Kalau lima hal itu jalan, silakan pasang spanduk dan bawa termos kopi. Ngopinya 
 
 Kalau tidak ada satu pun, sebut saja kopdar. Kopdar juga bagus, asal tidak dilaporkan sebagai kesiapsiagaan.
 
----
-
-*Teriring salam hormat untuk rekan-rekan seorganisasi yang tengah menjalankan tugas Bankom. Tulisan ini tidak bermaksud menafikan peran mereka, dan bukan cibiran nyinyir untuk menjelekkan citra organisasi. Justru ini bentuk kepedulian, agar organisasi radio tidak punah oleh zaman dan semakin berkembang di masa depan.*
+Teriring salam hormat untuk rekan-rekan seorganisasi yang tengah menjalankan tugas Bankom. Tulisan ini tidak bermaksud menafikan peran mereka, dan bukan cibiran nyinyir untuk menjelekkan citra organisasi. Justru ini bentuk kepedulian, agar organisasi radio tidak punah oleh zaman dan semakin berkembang di masa depan.
