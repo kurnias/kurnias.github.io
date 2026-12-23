@@ -65,7 +65,20 @@ Supaya tidak jadi repeater yang tidak diketahui siapa pun, persiapannya harus ja
 
 Manfaatnya bisa sampai ke pemudik yang tidak punya radio. Anggota yang singgah di rest area atau warung bisa meneruskan kabar terbaru: jalur mana yang tertutup, mana yang masih bisa dilewati.
 
-Ini juga promosi terbaik untuk organisasi brik-brikan. Orang tidak tertarik bergabung karena melihat spanduk. Mereka tertarik karena pernah tertolong oleh informasi yang tidak bisa didapat dari HP-nya.
+### Contohnya: Mobil Mogok di Tengah Jalan
+
+Bayangkan satu keluarga pemudik yang mobilnya mogok di jalur lintas, jauh dari kota. HP ada, sinyal mungkin juga ada, tapi **nomor siapa yang harus dihubungi?** Derek resmi, bengkel terdekat, atau polsek setempat? Banyak pemudik tidak tahu, apalagi di daerah yang asing.
+
+Di sini anggota yang kebetulan lewat bisa membantu:
+
+1. Berhenti di tempat aman, lalu tanyakan masalah dan lokasi persisnya.
+2. Sampaikan lewat repeater Bankom terdekat.
+3. Anggota atau posko yang memonitor menghubungi pihak yang tepat: derek, bengkel, polisi, atau ambulans kalau ada yang sakit.
+4. Kabar baliknya diteruskan ke pemudik: siapa yang datang dan kira-kira kapan.
+
+Anggota tidak perlu jadi montir. Perannya tetap menyampaikan berita, tapi ke orang yang tepat. Syaratnya, posko sudah memegang daftar kontak derek, bengkel, polsek, dan puskesmas di wilayahnya sebelum musim libur mulai.
+
+Ini juga promosi terbaik untuk organisasi brik-brikan. Orang tidak tertarik bergabung karena melihat spanduk. Yang pernah ditolong saat mogok sudah merasakan sendiri manfaat radio, dan bisa jadi suatu hari ikut bergabung.
 
 ## Anggap Saja Uji Failover
 
@@ -82,3 +95,7 @@ Lima hal yang layak jadi ukuran:
 Kalau lima hal itu jalan, silakan pasang spanduk dan bawa termos kopi. Ngopinya tidak pernah jadi masalah.
 
 Kalau tidak ada satu pun, sebut saja kopdar. Kopdar juga bagus, asal tidak dilaporkan sebagai kesiapsiagaan.
+
+---
+
+*Teriring salam hormat untuk rekan-rekan seorganisasi yang tengah menjalankan tugas Bankom. Tulisan ini tidak bermaksud menafikan peran mereka, dan bukan cibiran nyinyir untuk menjelekkan citra organisasi. Justru ini bentuk kepedulian, agar organisasi radio tidak punah oleh zaman dan semakin berkembang di masa depan.*
