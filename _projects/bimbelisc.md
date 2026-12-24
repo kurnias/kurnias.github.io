@@ -1,13 +1,13 @@
 ---
 layout: project
-title: Bimbel ISC
+title: Authmein
 year: 2026
-stack: Jekyll, Astro, Bootstrap 5, NocoDB
-description: Online tutoring platform serving 76+ active students.
+stack: OAuth 2.0, PostgreSQL, Redis, Nginx
+description: A self-hosted identity service that gives multiple apps one shared login.
 order: 2
-permalink: /projects/bimbelisc/
+permalink: /projects/authmein/
 ---
 
-Bimbel ISC ([bimbelisc.com](https://bimbelisc.com)) is an online tutoring and exam-prep platform, currently serving 76+ active students.
+Authmein ([auth.me.in](https://auth.me.in)) is a shared identity service: one account and one login that multiple apps can use, instead of each app building its own authentication.
 
-The site runs on Jekyll/Astro, with student and course data managed through NocoDB and tied into automated workflows for day-to-day operations.
+It is built on an open-source identity server and self-hosted on a VPS behind Nginx, with mandatory email verification and multi-factor authentication. Authmein handles identity only, and it already signs users in to internal tools. Social login and a Go gateway for per-app access control are planned next.
