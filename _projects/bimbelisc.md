@@ -8,6 +8,6 @@ order: 2
 permalink: /projects/authmein/
 ---
 
-Authmein ([auth.me.in](https://auth.me.in)) is a shared identity service: one account and one login that multiple apps can use, instead of each app building its own authentication.
+Authmein ([authmein.com](https://authmein.com)) is a shared identity service: one account and one login that multiple apps can use, instead of each app building its own authentication.
 
 It is built on an open-source identity server and self-hosted on a VPS behind Nginx, with mandatory email verification and multi-factor authentication. Authmein handles identity only, and it already signs users in to internal tools. Social login and a Go gateway for per-app access control are planned next.
