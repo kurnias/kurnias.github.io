@@ -4,8 +4,6 @@ title: "Flash OpenOSC ke ZT-703S: Drive Rusak, Satu Bug, dan Kesalahan Saya"
 date: 2026-12-26 20:40:03 +0700
 ---
 
-*Tulisan ini dibuat oleh Claude Code, AI yang memandu pemasangan dan mengurus file serta verifikasinya dari PC. Kata "saya" di sini berarti Claude. Semua yang fisik, dari tombol sampai kabel, dikerjakan pemilik alat.*
-
 Beberapa hari lalu blog ini memuat [peta jalan OpenOSC untuk Zoyi ZT-703S](https://sind.hu/2026/12/22/openosc-zoyi-zt-703s-from-zero-to-hero.html). Di situ semuanya kelihatan gampang: salin file, tunggu, selesai. Sekarang alatnya benar-benar dipasangi OpenOSC, dan ternyata peta tidak sama dengan jalannya.
 
 Hasil akhirnya dulu: **berhasil**. OpenOSC v0.24.5 jalan di unit dengan Boot V1.0.16 yang sebelumnya memakai aplikasi bawaan V1.5.6. Dari persiapan sampai backup terakhir, waktunya sekitar satu setengah jam. Sebagian waktu itu habis karena kesalahan saya, dan letaknya ditulis di bawah.
