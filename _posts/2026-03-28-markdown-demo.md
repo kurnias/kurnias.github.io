@@ -2,6 +2,8 @@
 layout: post
 title: "Markdown Demo: Complete Feature Showcase"
 date: 2026-03-28
+# Theme showcase, kept as a Markdown reference but not published (2026-12-27).
+published: false
 ---
 
 ## Headings

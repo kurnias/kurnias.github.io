@@ -88,4 +88,4 @@ plugins:
 future: true
 
 exclude:
-  - deploy.sh
+  - housekeeping.md
