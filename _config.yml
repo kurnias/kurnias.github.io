@@ -5,6 +5,9 @@ theme: nextkyll
 url: "https://sind.hu"
 baseurl: ""
 timezone: Asia/Jakarta
+# Language of the pages (<html lang>, og:locale); English pages override it in defaults.
+lang: id
+locale: id_ID
 markdown: kramdown
 kramdown:
   syntax_highlighter: rouge
@@ -36,6 +39,48 @@ defaults:
       type: "projects"
     values:
       layout: project
+      lang: en
+      locale: en_US
+  - scope:
+      path: "index.md"
+    values:
+      lang: en
+      locale: en_US
+  - scope:
+      path: "about.md"
+    values:
+      lang: en
+      locale: en_US
+  - scope:
+      path: "projects.md"
+    values:
+      lang: en
+      locale: en_US
+  - scope:
+      path: "404.html"
+    values:
+      lang: en
+      locale: en_US
+  - scope:
+      path: "_posts/2023-08-22-how-to-setup-ssh-key-authentication.md"
+    values:
+      lang: en
+      locale: en_US
+  - scope:
+      path: "_posts/2023-09-04-setting-up-sftp-plugin-using-context.md"
+    values:
+      lang: en
+      locale: en_US
+  - scope:
+      path: "_posts/2023-10-14-install-php-8.1-on-ubuntu-22.04.md"
+    values:
+      lang: en
+      locale: en_US
+  - scope:
+      path: "_posts/2023-10-22-fetching-gsheet-as-json-with-apps-script-and-javascript.md"
+    values:
+      lang: en
+      locale: en_US
 plugins:
   - jekyll-feed
   - jekyll-seo-tag
