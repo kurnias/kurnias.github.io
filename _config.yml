@@ -85,6 +85,7 @@ plugins:
   - jekyll-feed
   - jekyll-seo-tag
   - jekyll-sitemap
+  - nextkyll # theme filters: bento photo gallery (layout: photos)
 future: true
 
 exclude:
