@@ -106,53 +106,167 @@ module Jekyll
       File.file?(full) ? ImageSize.read(full) : nil
     end
 
-    # Groups photos (static files) into gallery rows, keeping their order as
-    # far as possible:
-    # - one or two landscape photos (width/height >= WIDE_RATIO), picked at
-    #   random, are "featured": each gets a row of its own, two columns wide
-    #   (how many also depends on keeping the remaining count even);
-    # - every other photo, landscape or not, is paired two per row; a photo
-    #   waiting for its partner is not flushed by a featured row, so no row is
-    #   left half empty except, at most, the last one.
-    # The pick is seeded, so the layout only changes when the seed does:
-    # `photos_seed` in _config.yml if set, otherwise the set of file names
-    # (adding or removing a photo reshuffles it).
-    # Each item: {"photo" => file, "width", "height", "ratio", "wide"}.
-    # Photos whose size cannot be read are treated as square.
-    WIDE_RATIO = 1.3
+    # Photo gallery as a "bento" grid of square cells, 3 columns wide (2 on
+    # narrow screens; see the nextkyll theme, _sass/pages/_photos.scss).
+    #
+    # photo_tiles decides, at build time, the order of the photos and the size
+    # of every tile (columns x rows) for both grids, so that the grid packs
+    # without holes, the way CSS `grid-auto-flow: dense` places them:
+    # - a photo whose file name starts with "hlp_" (highlight) gets a large
+    #   tile: portrait 2x3, landscape 3x2 (2x1 on two columns), square 2x2;
+    # - other photos get a tile close to their shape (portrait 1x2, landscape
+    #   2x1, square 1x1), or another size when that fills the grid better;
+    #   tiles crop with object-fit: cover, and the cost of cropping is weighed
+    #   against the cost of holes;
+    # - highlights come first and the order stays close to the file names.
+    # The search is seeded (`photos_seed` in _config.yml, otherwise the set of
+    # file names), so the layout is stable from build to build.
+    # Each item: {"photo", "width", "height", "shape", "highlight", "alt",
+    # "cols", "rows", "cols_narrow", "rows_narrow"}.
+    LANDSCAPE_RATIO = 1.3
+    PORTRAIT_RATIO = 0.77
+    HIGHLIGHT_PREFIX = "hlp_"
+    GRIDS = [3, 2].freeze # columns: wide grid, narrow grid
+    # Tile sizes [columns, rows] per grid, preferred first.
+    TILE_OPTIONS = {
+      3 => { false => { "portrait" => [[1, 2], [1, 1]],
+                        "landscape" => [[2, 1], [1, 1]],
+                        "square" => [[1, 1], [2, 2], [1, 2], [2, 1]] },
+             true => { "portrait" => [[2, 3]], "landscape" => [[3, 2]], "square" => [[2, 2]] } },
+      2 => { false => { "portrait" => [[1, 2], [1, 1]],
+                        "landscape" => [[2, 1], [1, 1]],
+                        "square" => [[1, 1], [2, 2], [1, 2], [2, 1]] },
+             true => { "portrait" => [[2, 3]], "landscape" => [[2, 1]], "square" => [[2, 2]] } },
+    }.freeze
+    COST_INNER_HOLE = 100   # empty cell above the last row
+    COST_TRAILING_HOLE = 12 # empty cell in the last row
+    COST_CROP = 30          # per tile, times the fraction of the photo cut off
+    COST_HIGHLIGHT_POS = 2  # per position a highlight sits from the top
+    COST_MOVED = 0.2        # per position a photo moved from file-name order
 
-    def photo_rows(files, seed = nil)
+    def photo_tiles(files, seed = nil)
       items = Array(files).map do |file|
-        rel = file.is_a?(Jekyll::StaticFile) ? file.relative_path : file["path"]
+        rel = (file.is_a?(Jekyll::StaticFile) ? file.relative_path : file["path"]).to_s
         w, h = image_size(rel) || [1, 1]
-        { "photo" => file, "path" => rel.to_s, "width" => w, "height" => h,
-          "ratio" => (w.to_f / h).round(4), "wide" => false }
+        ratio = w.to_f / h
+        base = File.basename(rel, ".*")
+        highlight = base.downcase.start_with?(HIGHLIGHT_PREFIX)
+        base = base[HIGHLIGHT_PREFIX.length..] if highlight
+        shape = if ratio >= LANDSCAPE_RATIO then "landscape"
+                elsif ratio <= PORTRAIT_RATIO then "portrait"
+                else "square" end
+        { "photo" => file, "path" => rel, "width" => w, "height" => h, "ratio" => ratio,
+          "shape" => shape, "highlight" => highlight, "alt" => base.tr("-_", "  ").strip }
       end
+      return [] if items.empty?
 
-      seed = Zlib.crc32(items.map { |i| i["path"] }.join("\n")) if seed.nil? || seed.to_s.empty?
+      seed = items.map { |i| i["path"] }.join("\n") if seed.nil? || seed.to_s.empty?
       rng = Random.new(Zlib.crc32(seed.to_s))
-      landscape = items.select { |i| i["ratio"] >= WIDE_RATIO }
-      # One or two featured photos, at random; but if the other count would
-      # leave the rest pairing up evenly (no half-empty last row), take that.
-      count = [1 + rng.rand(2), landscape.size].min
-      other = 3 - count
-      count = other if (items.size - count).odd? && other <= landscape.size
-      landscape.sample(count, random: rng).each { |i| i["wide"] = true }
+      order, choice = tile_search(items, rng)
+      order.map do |i|
+        (cols, rows), (cols_n, rows_n) = GRIDS.map { |g| tile_options(items[i], g)[choice[g][i]] }
+        items[i].merge("cols" => cols, "rows" => rows, "cols_narrow" => cols_n, "rows_narrow" => rows_n)
+      end
+    end
 
-      rows = []
-      pending = nil
-      items.each do |item|
-        if item["wide"]
-          rows << [item]
-        elsif pending
-          rows << [pending, item]
-          pending = nil
-        else
-          pending = item
+    private
+
+    def tile_options(item, cols)
+      TILE_OPTIONS[cols][item["highlight"]][item["shape"]]
+    end
+
+    # Hill climbing from a few seeded starts. State: order (item indexes) and,
+    # per grid, the chosen tile option of every item. Moves: swap two photos,
+    # or pick another tile option for one photo in one grid.
+    def tile_search(items, rng)
+      n = items.size
+      starts = [(0...n).sort_by { |i| [items[i]["highlight"] ? 0 : 1, i] }]
+      [3, 240 / n].max.times { starts << (0...n).to_a.shuffle(random: rng) }
+      best = nil
+      starts.each do |order|
+        state = [order, GRIDS.to_h { |g| [g, Array.new(n, 0)] }]
+        cost = tile_cost(items, *state)
+        loop do
+          moves = (0...n).to_a.combination(2).map { |a, b| [:swap, a, b] }
+          GRIDS.each do |g|
+            n.times do |i|
+              tile_options(items[i], g).size.times { |k| moves << [:tile, g, i, k] if k != state[1][g][i] }
+            end
+          end
+          better = nil
+          moves.shuffle(random: rng).each do |move|
+            trial = tile_apply(state, move)
+            trial_cost = tile_cost(items, *trial)
+            next unless trial_cost < cost
+
+            better = trial
+            cost = trial_cost
+          end
+          break unless better
+
+          state = better
+        end
+        best = [cost, state] if best.nil? || cost < best[0]
+      end
+      best[1]
+    end
+
+    def tile_apply(state, move)
+      order, choice = state
+      if move[0] == :swap
+        order = order.dup
+        order[move[1]], order[move[2]] = order[move[2]], order[move[1]]
+      else
+        _, g, i, k = move
+        choice = choice.merge(g => choice[g].dup.tap { |c| c[i] = k })
+      end
+      [order, choice]
+    end
+
+    def tile_cost(items, order, choice)
+      cost = 0.0
+      GRIDS.each do |g|
+        inner, trailing = tile_holes(order.map { |i| tile_options(items[i], g)[choice[g][i]] }, g)
+        cost += inner * COST_INNER_HOLE + trailing * COST_TRAILING_HOLE
+        items.each_with_index do |item, i|
+          w, h = tile_options(item, g)[choice[g][i]]
+          tile = w.to_f / h
+          cost += COST_CROP * (1 - [tile / item["ratio"], item["ratio"] / tile].min)
         end
       end
-      rows << [pending] if pending
-      rows
+      order.each_with_index do |i, pos|
+        cost += COST_HIGHLIGHT_POS * pos if items[i]["highlight"]
+        cost += COST_MOVED * (pos - i).abs
+      end
+      cost
+    end
+
+    # Places tiles like CSS grid dense auto-placement (row by row, first spot
+    # that fits) and returns [empty cells above the last row, empty cells in it].
+    def tile_holes(spans, cols)
+      taken = []
+      spans.each do |w, h|
+        w = [w, cols].min
+        row = 0
+        loop do
+          col = (0..cols - w).find do |c|
+            (row...row + h).all? { |r| (c...c + w).none? { |cc| taken[r] && taken[r][cc] } }
+          end
+          if col
+            (row...row + h).each do |r|
+              taken[r] ||= Array.new(cols, false)
+              (col...col + w).each { |cc| taken[r][cc] = true }
+            end
+            break
+          end
+          row += 1
+        end
+      end
+      return [0, 0] if taken.empty?
+
+      last = taken.size - 1
+      inner = (0...last).sum { |r| (taken[r] || Array.new(cols, false)).count(false) }
+      [inner, taken[last].count(false)]
     end
   end
 end

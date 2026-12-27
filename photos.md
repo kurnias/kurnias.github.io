@@ -18,43 +18,39 @@ permalink: /photos/
 {% endfor %}
 
 {% comment %}
-  Rows from _plugins/image_size.rb: one or two landscape photos, picked with a
-  seed (site.photos_seed, optional), fill a row on their own; the other photos
-  go two per row. Within a row each photo's flex-grow is its
-  aspect ratio, so photos share one height and keep their proportions.
+  Bento grid laid out by _plugins/image_size.rb (photo_tiles): order and tile
+  size (columns x rows, for the 3- and 2-column grids) are chosen so the grid
+  packs without holes; a file name starting with "hlp_" makes a large
+  highlight tile. Optional site.photos_seed changes the arrangement.
 {% endcomment %}
-{% assign rows = images | photo_rows: site.photos_seed %}
+{% assign tiles = images | photo_tiles: site.photos_seed %}
 
-<div class="photo-grid">
-  {% for row in rows %}
-    <div class="photo-row{% if row.size == 1 and row[0].wide == false %} is-single{% endif %}">
-      {% for item in row %}
-        {% assign photo = item.photo %}
-        {% assign alt_text = photo.basename
-          | replace: "-", " "
-          | replace: "_", " "
-        %}
-
-        <figure class="photo-item{% if item.wide %} is-wide{% endif %}" style="--ratio: {{ item.ratio }}">
-          <button
-            class="photo-button"
-            type="button"
-            data-photo-src="{{ photo.path | relative_url }}"
-            data-photo-alt="{{ alt_text | escape }}"
+<div class="photo-gallery">
+  <div class="photo-grid">
+    {% for item in tiles %}
+      {% assign photo = item.photo %}
+      <figure
+        class="photo-item is-{{ item.shape }}{% if item.highlight %} is-highlight{% endif %}"
+        style="--tile-c: {{ item.cols }}; --tile-r: {{ item.rows }}; --tile-nc: {{ item.cols_narrow }}; --tile-nr: {{ item.rows_narrow }}"
+      >
+        <button
+          class="photo-button"
+          type="button"
+          data-photo-src="{{ photo.path | relative_url }}"
+          data-photo-alt="{{ item.alt | escape }}"
+        >
+          <img
+            src="{{ photo.path | relative_url }}"
+            alt="{{ item.alt | escape }}"
+            width="{{ item.width }}"
+            height="{{ item.height }}"
+            loading="lazy"
+            decoding="async"
           >
-            <img
-              src="{{ photo.path | relative_url }}"
-              alt="{{ alt_text | escape }}"
-              width="{{ item.width }}"
-              height="{{ item.height }}"
-              loading="lazy"
-              decoding="async"
-            >
-          </button>
-        </figure>
-      {% endfor %}
-    </div>
-  {% endfor %}
+        </button>
+      </figure>
+    {% endfor %}
+  </div>
 </div>
 
 {% if images.size == 0 %}
