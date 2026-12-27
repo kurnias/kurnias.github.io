@@ -118,6 +118,8 @@ module Jekyll
     #   2x1, square 1x1), or another size when that fills the grid better;
     #   tiles crop with object-fit: cover, and the cost of cropping is weighed
     #   against the cost of holes;
+    # - wide tiles of the same width are not stacked in the same columns
+    #   (3-column grid), so landscapes alternate left and right;
     # - highlights come first and the order stays close to the file names.
     # The search is seeded (`photos_seed` in _config.yml, otherwise the set of
     # file names), so the layout is stable from build to build.
@@ -143,6 +145,9 @@ module Jekyll
     COST_CROP = 30          # per tile, times the fraction of the photo cut off
     COST_HIGHLIGHT_POS = 2  # per position a highlight sits from the top
     COST_MOVED = 0.2        # per position a photo moved from file-name order
+    COST_STACKED = 20       # per pair of same-width wide tiles stacked in the same
+                            # columns (3-column grid): keeps landscapes zigzagging
+                            # left and right instead of piling up in one column
 
     def photo_tiles(files, seed = nil)
       items = Array(files).map do |file|
@@ -226,8 +231,10 @@ module Jekyll
     def tile_cost(items, order, choice)
       cost = 0.0
       GRIDS.each do |g|
-        inner, trailing = tile_holes(order.map { |i| tile_options(items[i], g)[choice[g][i]] }, g)
+        inner, trailing, stacked = tile_layout(order.map { |i| tile_options(items[i], g)[choice[g][i]] }, g)
         cost += inner * COST_INNER_HOLE + trailing * COST_TRAILING_HOLE
+        # On two columns every landscape is full width, so stacking is unavoidable there.
+        cost += stacked * COST_STACKED if g == GRIDS.first
         items.each_with_index do |item, i|
           w, h = tile_options(item, g)[choice[g][i]]
           tile = w.to_f / h
@@ -242,9 +249,12 @@ module Jekyll
     end
 
     # Places tiles like CSS grid dense auto-placement (row by row, first spot
-    # that fits) and returns [empty cells above the last row, empty cells in it].
-    def tile_holes(spans, cols)
+    # that fits) and returns [empty cells above the last row, empty cells in
+    # it, pairs of wide tiles (2+ columns) of the same width stacked directly
+    # on top of each other in the same columns].
+    def tile_layout(spans, cols)
       taken = []
+      placed = []
       spans.each do |w, h|
         w = [w, cols].min
         row = 0
@@ -253,6 +263,7 @@ module Jekyll
             (row...row + h).all? { |r| (c...c + w).none? { |cc| taken[r] && taken[r][cc] } }
           end
           if col
+            placed << [row, col, w, h]
             (row...row + h).each do |r|
               taken[r] ||= Array.new(cols, false)
               (col...col + w).each { |cc| taken[r][cc] = true }
@@ -262,11 +273,15 @@ module Jekyll
           row += 1
         end
       end
-      return [0, 0] if taken.empty?
+      return [0, 0, 0] if taken.empty?
 
       last = taken.size - 1
       inner = (0...last).sum { |r| (taken[r] || Array.new(cols, false)).count(false) }
-      [inner, taken[last].count(false)]
+      stacked = placed.combination(2).count do |a, b|
+        top, bottom = a[0] < b[0] ? [a, b] : [b, a]
+        top[2] >= 2 && top[1] == bottom[1] && top[2] == bottom[2] && top[0] + top[3] == bottom[0]
+      end
+      [inner, taken[last].count(false), stacked]
     end
   end
 end
