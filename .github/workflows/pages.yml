@@ -21,7 +21,7 @@ env:
   # Theme is resolved from ../nextkyll (Gemfile `path:`), exactly as in local dev.
   # Pin the commit that was verified to reproduce the live site.
   NEXTKYLL_REPO: https://github.com/kurnias/nextkyll.git
-  NEXTKYLL_REF: cfdee7f
+  NEXTKYLL_REF: 12086cc
   JEKYLL_ENV: production
 
 jobs:
