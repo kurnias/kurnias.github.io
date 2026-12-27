@@ -4,9 +4,11 @@ title: Home
 permalink: /
 ---
 
-I'm Sindhu Kurnia — I design and build practical digital systems spanning education, automation, infrastructure, and amateur radio.
+I'm Sindhu Kurnia: math teacher by day, electronics engineer with bad career path, ham operator (YD0ABC), tinkerer, and recreational coder.
 
-This site documents what I actually build: real projects, write-ups from the field, and systems running in production, not just on a slide.
+I started out writing software for ATMs and self-service terminals, and the ISO 8583 messaging that connects them to the bank. These days I build tools for my classroom and spend the rest of my time hacking cheap and vintage gizmos.
+
+This site is where it all gets written down: what I built, what broke, and what's still running in production.
 
 Explore:
 - → [Projects](/projects/) — selected work across education, automation, and infrastructure

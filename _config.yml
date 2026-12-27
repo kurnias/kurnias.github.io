@@ -11,7 +11,7 @@ locale: id_ID
 markdown: kramdown
 kramdown:
   syntax_highlighter: rouge
-hero_title: Practical systems, built and running.
+hero_title: Built, broken, and still running.
 profile_image: /assets/images/profile.png
 logo: /assets/images/profile.png
 twitter:
