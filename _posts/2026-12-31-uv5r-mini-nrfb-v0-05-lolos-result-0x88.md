@@ -74,6 +74,8 @@ Dump penuh flash radio ini belum saya punya, jadi itu risiko yang diambil dengan
 | Hasil loader | **`RESULT 0x00`** |
 | SYSTEM INFO | CALIB OK, FLASH OK, baterai terbaca, 21 channel utuh |
 
+![Layar SYSTEM INFO Open-UV5R-Mini di Baofeng UV-5R Mini: CALIB OK, FLASH OK, 21 channel terpakai, TX LOCK HAM ITU, versi dan build C3FD912, start normal](/assets/images/posts/system-info-open-uv5r-mini.jpeg)
+
 `FLASH OK` juga kabar baik. Beberapa unit NRFB V0.05 baru berisi chip flash eksternal ID `684015` yang belum dikenali Open-UV5R-Mini. Di unit seperti itu kalibrasi tidak terbaca, TX ditolak, dan app tidak bisa dipasang. Unit ini tidak termasuk.
 
 ## Letak Kesalahan Saya
